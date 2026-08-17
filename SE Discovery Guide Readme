@@ -1,0 +1,120 @@
+# SE Technical Discovery Guide — NICE CXone
+
+An interactive, browser-based technical discovery tool for sales engineers selling NICE CXone. Click through a decision tree in real time during a discovery call to uncover pain, map features, quantify business impact, and generate a printable summary.
+
+---
+
+## What It Does
+
+Guides an SE through a structured discovery conversation across six phases — from opening question to business impact summary — with branching logic based on the prospect's answers.
+
+---
+
+## Six Discovery Phases
+
+| Phase | What It Covers |
+|---|---|
+| **1. Opening** | Primary driver for looking at new technology |
+| **2. Pain Discovery** | Deep-dive into legacy, cloud, vendor, requirements, or competitive pain |
+| **3. Current Environment** | Agent count, channels in use, current platform and integrations |
+| **4. Feature Discovery** | Routing, IVR, Digital, AI, WFM, QM, Analytics, Outbound, Integrations, Security |
+| **5. Business Impact** | Cost, revenue, risk, timeline, and buying committee |
+| **6. Summary** | Printable recap with tags, CXone modules flagged, notes, and next steps |
+
+---
+
+## CXone Features Covered
+
+Routing & ACD · IVR & Virtual Agent · CXone Digital (Omnichannel) · CXone Enlighten AI · Workforce Management (WFM) · Quality Management (QM) · Analytics & Speech Analytics · Outbound & TCPA Compliance · CRM / Open Platform Integrations · Microsoft Teams UCaaS · Security & Compliance (PCI, HIPAA, SOC 2, GDPR)
+
+---
+
+## How to Use
+
+1. Download `SE_Discovery_Guide.html`
+2. Open it in any browser — no installation, no internet connection required
+3. Start a discovery call and click through questions in real time
+4. Type the prospect's actual responses in the notes field at each step
+5. Use **SE Coaching Tips** (expandable) for probing questions and value framing
+6. Use **Skip Topic →** to jump past feature areas that aren't relevant
+7. Click **← Back** to revisit a previous question
+8. At the end, review the **Discovery Summary** with flagged CXone modules and next steps
+9. Click **Print / Save as PDF** to create a shareable discovery document
+
+---
+
+## Interface
+
+- **Left panel** — Current question, answer choices, SE coaching tip, and notes field
+- **Right sidebar** — Running list of pain tags, key findings, and CXone modules flagged in real time
+- **Phase bar** — Visual progress tracker across all six phases
+- **Summary page** — Business impact counts (cost / revenue / risk), recommended modules, all captured notes, and suggested next steps
+
+---
+
+## Branching Logic
+
+The tree branches based on the prospect's answer at each choice point:
+
+```
+Opening Question
+  ├── Legacy / Out-of-Date Platform
+  │     └── Reliability → Channels → AI → Reporting → WFM → EOL
+  ├── Cloud Migration
+  │     └── Cost → Scale → Remote → DR → Innovation
+  ├── Vendor Dissatisfaction
+  │     └── Pricing → Support → Roadmap → Reliability
+  ├── New Requirements
+  │     └── AI → Digital → Outbound → WFM → Integration → Analytics
+  └── Competitive Pressure
+        └── CX Gap → Cost of Gap
+              ↓
+        [All paths converge to Feature Discovery]
+              ↓
+        [Business Impact → Summary]
+```
+
+---
+
+## Customisation
+
+The entire decision tree is defined in a single JavaScript object (`TREE`) at the bottom of the HTML file. Each node contains:
+
+- `question` — what the SE asks
+- `tip` — coaching guidance (hidden by default)
+- `probe` — a follow-up question if the prospect gives a vague answer
+- `type` — `choice` (branching answers) or `next` (linear with Next button)
+- `answers` — array of options, each with a next node, tags, and impact classification
+- `cxone` — the CXone module this question maps to (shown as a badge)
+- `skipTo` — node to jump to if the SE wants to skip this feature topic
+
+To add a new node: copy an existing node, assign a new key, and reference it from an existing node's `next` or answer's `next`.
+
+---
+
+## Files
+
+| File | Description |
+|---|---|
+| `SE_Discovery_Guide.html` | The interactive discovery tool |
+| `README_SE_Discovery_Guide.md` | This file |
+| `HOW_IT_WAS_BUILT.md` | Technical build notes |
+
+---
+
+## Browser Support
+
+No internet connection required after download.
+
+| Browser | Support |
+|---|---|
+| Chrome 90+ | Full |
+| Edge 90+ | Full |
+| Firefox 88+ | Full |
+| Safari 14+ | Full |
+
+---
+
+## License
+
+MIT — free to use, modify, and distribute.
