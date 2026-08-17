@@ -1,0 +1,161 @@
+# Call Center Staffing & Headcount Planner
+
+An interactive, browser-based staffing model for inbound customer service call centers. Built on Erlang C queuing theory — the same math used by enterprise workforce management platforms — in a single HTML file with no dependencies.
+
+---
+
+## What It Does
+
+Enter your call volume, handle time, service level target, shrinkage, and compensation data. The model calculates exactly how many agents you need, what it will cost, and how performance changes across scenarios — all in real time.
+
+---
+
+## Features
+
+- **Erlang C agent calculation** — industry-standard queuing model to determine agents required to meet a service level target at peak hour traffic
+- **Occupancy safeguard** — automatically increases headcount if Erlang C agents would push occupancy above your target threshold
+- **Shrinkage & adherence uplift** — converts on-phone agents needed into scheduled FTEs
+- **Full workforce structure** — auto-calculates supervisors, QA analysts, WFM analysts, and trainers based on configurable span-of-control ratios
+- **Fully loaded cost model** — labour (with benefits load), technology, facilities, and attrition/hiring costs
+- **12-month forecast** — monthly call volume projection with seasonal indexing and volume growth rate
+- **Three scenarios** — Base, Upside (+20% volume), and Downside (−15% volume)
+- **Sensitivity table** — shows how cost per call changes at 50%, 75%, 100%, 125%, and 150% of base volume
+- **Export CSV** — download all outputs for use in Excel or other tools
+- **Zero dependencies** — single `.html` file, works offline, no installation required
+
+---
+
+## Getting Started
+
+1. Download `CallCenter_Staffing_Model.html`
+2. Open it in any modern browser (Chrome, Edge, Firefox, Safari)
+3. Adjust the inputs on the **Inputs** tab to match your operation
+4. Review outputs across the four tabs
+
+---
+
+## Tabs
+
+### Inputs
+All model assumptions in one place, with sliders and number fields:
+
+- **Call Volume** — monthly volume, operating hours/days, peak hour factor, annual growth rate
+- **Operations** — AHT, service level target and threshold, occupancy target, shrinkage, schedule adherence
+- **Workforce Structure** — supervisor, QA, WFM, and trainer span-of-control ratios; attrition rate; new hire training weeks
+- **Compensation** — base salaries per role, benefits/payroll tax load, cost per new hire, technology and facilities cost per seat
+
+A live preview bar at the bottom updates key outputs as you change any input.
+
+### Results Summary
+- KPI cards: Erlang agents, scheduled FTEs, total headcount, projected service level, occupancy, annual turnover
+- Headcount breakdown bar chart by role
+- Erlang C traffic and queuing metrics table
+- Full headcount and cost summary table by role
+
+### Monthly Forecast
+- Scenario selector: Base / Upside / Downside
+- 12-month table showing call volume, scheduled agents, total FTE, projected service level, monthly cost, and cost per call
+- Seasonal index applied automatically (adjustable in code)
+
+### Cost Model
+- Annual cost KPIs: total cost, monthly run rate, cost per call, cost per minute
+- Cost breakdown bar chart by category
+- Detailed cost table with % of total and per-call cost by category
+- Sensitivity analysis: cost per call across five volume levels
+
+---
+
+## The Math
+
+### Erlang C
+The model uses the Erlang C formula to calculate the probability that a caller will wait in queue (`P(waiting)`), then derives the service level:
+
+```
+SL = 1 − P(waiting) × e^(−(N − A) × T / AHT)
+```
+
+Where:
+- `N` = number of agents
+- `A` = traffic intensity in Erlangs (calls per hour × AHT in hours)
+- `T` = service level threshold in seconds
+- `AHT` = average handle time in seconds
+
+The model iterates agent counts upward from `ceil(A) + 1` until the SL target is met.
+
+### Shrinkage Uplift
+```
+Scheduled agents = ceil(Erlang agents / (1 − shrinkage) / adherence)
+```
+
+### Cost per Call
+```
+Cost per call = Total annual cost / (Monthly volume × 12)
+```
+
+---
+
+## Inputs Reference
+
+| Input | Default | Description |
+|---|---|---|
+| Monthly call volume | 25,000 | Total inbound calls per month |
+| Operating hours/day | 8 | Centre open hours per day |
+| Operating days/month | 22 | Working days per month |
+| Peak hour factor | 0.15 | Peak hour as % of daily volume |
+| Annual growth rate | 5% | YoY volume growth rate |
+| AHT | 300s | Talk + hold + after call work |
+| Service level target | 80% | % of calls answered within threshold |
+| SL threshold | 20s | Seconds to answer for SL measurement |
+| Occupancy target | 85% | Max agent utilisation rate |
+| Shrinkage | 28% | Scheduled time lost to non-call activities |
+| Schedule adherence | 95% | % of schedule actually followed |
+| Supervisor span | 1:12 | Agents per supervisor |
+| QA span | 1:25 | Agents per QA analyst |
+| WFM span | 1:80 | Agents per WFM analyst |
+| Trainer span | 1:40 | Agents per trainer |
+| Annual attrition | 20% | Agent turnover rate |
+| Training weeks | 4 | Weeks to proficiency for new hires |
+| Agent salary | $38,000 | Annual base salary |
+| Benefits load | 28% | Benefits and payroll tax as % of salary |
+| Cost per new hire | $4,500 | Recruitment and training cost per hire |
+| Technology cost | $120/seat/mo | Telephony, CRM, WFM, desktop tools |
+| Facilities cost | $80/seat/mo | Rent, utilities, equipment per seat |
+
+---
+
+## Customisation
+
+The file is a single HTML document with embedded CSS and JavaScript. Common adjustments:
+
+- **Seasonal index** — edit the `SEASON` array in the script (12 monthly multipliers, default is indexed to typical retail/service patterns)
+- **Add roles** — extend the workforce section and cost calculations for additional headcount types (e.g. team leads, back-office)
+- **Change currencies** — update the `fmtD()` function to use a different currency symbol
+- **Adjust scenario multipliers** — edit the `multiplier` logic in `renderMonthly()` for custom upside/downside assumptions
+- **Connect to live data** — the `calculate()` function accepts any numeric inputs; wire it to an API or data source as needed
+
+---
+
+## Browser Support
+
+No Internet connection required after download.
+
+| Browser | Support |
+|---|---|
+| Chrome 90+ | Full |
+| Edge 90+ | Full |
+| Firefox 88+ | Full |
+| Safari 14+ | Full |
+
+---
+
+## Limitations
+
+- Erlang C assumes a single skill group with uniform agent handling. Multi-skill, blended, or chat/email workloads require separate models.
+- The peak hour factor is a single flat assumption. Interval-level (30-min) scheduling requires a WFM tool.
+- Seasonal indices are illustrative defaults. Replace with your own historical data for accurate forecasting.
+
+---
+
+## License
+
+MIT — free to use, modify, and distribute.
