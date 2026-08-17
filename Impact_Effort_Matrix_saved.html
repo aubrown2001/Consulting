@@ -1,0 +1,625 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact &amp; Effort Matrix</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1F3864;
+    --accent: #2E75B6;
+    --green: #1a7a4a;
+    --green-bg: #e8f5ee;
+    --yellow: #7d6608;
+    --yellow-bg: #fef9e7;
+    --red: #922B21;
+    --red-bg: #fdecea;
+    --gray: #5a6373;
+    --gray-bg: #f0f2f5;
+    --border: #d0d5dd;
+    --white: #ffffff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'Segoe UI', Calibri, sans-serif;
+    background: #f4f6fa;
+    color: #222;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
+  header p  { font-size: .8rem; opacity: .75; margin-top: 2px; }
+
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer;
+    font-size: .82rem; font-weight: 600; transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,.6); color: #fff; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-green  { background: #1a7a4a; color: #fff; }
+  .btn-sm { padding: 5px 11px; font-size: .78rem; }
+
+  /* ── LAYOUT ── */
+  main { display: grid; grid-template-columns: 1fr 300px; gap: 20px; padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── MATRIX ── */
+  .matrix-wrap { display: flex; flex-direction: column; gap: 0; }
+
+  .axis-label-top {
+    text-align: center; font-size: .78rem; font-weight: 700;
+    color: var(--accent); letter-spacing: .08em; text-transform: uppercase;
+    padding-bottom: 8px;
+  }
+
+  .matrix-row { display: flex; align-items: stretch; }
+
+  .axis-label-side {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: .78rem; font-weight: 700; color: var(--accent);
+    letter-spacing: .08em; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; padding: 0 4px;
+  }
+
+  .matrix-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px; flex: 1;
+  }
+
+  .quadrant {
+    border-radius: 10px; padding: 14px; min-height: 240px;
+    position: relative; transition: box-shadow .15s;
+    border: 2px solid transparent;
+  }
+  .quadrant.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,117,182,.18); }
+
+  .q-quick-wins { background: var(--green-bg);  border-color: #c3e6d4; }
+  .q-major-proj { background: var(--yellow-bg); border-color: #fde89a; }
+  .q-fill-ins   { background: #eef4fb;           border-color: #c9dff5; }
+  .q-thankless  { background: var(--gray-bg);    border-color: #d6dbe3; }
+
+  .q-header { margin-bottom: 10px; }
+  .q-title {
+    font-size: .88rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .q-quick-wins .q-title { color: var(--green); }
+  .q-major-proj .q-title { color: var(--yellow); }
+  .q-fill-ins   .q-title { color: var(--accent); }
+  .q-thankless  .q-title { color: var(--gray); }
+
+  .q-subtitle { font-size: .72rem; color: #666; margin-top: 2px; }
+
+  .q-badge {
+    position: absolute; top: 12px; right: 12px;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; color: #fff;
+  }
+  .q-quick-wins .q-badge { background: var(--green); }
+  .q-major-proj .q-badge { background: #b8860b; }
+  .q-fill-ins   .q-badge { background: var(--accent); }
+  .q-thankless  .q-badge { background: var(--gray); }
+
+  .q-items { display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
+  .q-drop-hint {
+    font-size: .75rem; color: #aaa; font-style: italic;
+    text-align: center; padding: 14px 0;
+    border: 1.5px dashed #ccc; border-radius: 6px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: #fff; border-radius: 7px; padding: 8px 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.09);
+    cursor: grab; position: relative;
+    border-left: 3px solid transparent;
+    transition: box-shadow .12s, transform .12s;
+    user-select: none;
+  }
+  .card:active { cursor: grabbing; transform: scale(1.03); }
+  .card.dragging { opacity: .45; }
+
+  .q-quick-wins .card { border-left-color: var(--green); }
+  .q-major-proj .card { border-left-color: #b8860b; }
+  .q-fill-ins   .card { border-left-color: var(--accent); }
+  .q-thankless  .card { border-left-color: var(--gray); }
+
+  .card-title { font-size: .82rem; font-weight: 600; color: #1a1a2e; padding-right: 20px; }
+  .card-meta  { font-size: .72rem; color: #777; margin-top: 3px; }
+  .card-del {
+    position: absolute; top: 6px; right: 6px;
+    background: none; border: none; color: #bbb; cursor: pointer;
+    font-size: .9rem; line-height: 1; padding: 2px 4px; border-radius: 3px;
+  }
+  .card-del:hover { color: var(--red); background: #fdecea; }
+
+  /* ── AXIS LEGEND ── */
+  .axis-legend {
+    display: flex; justify-content: space-between; padding: 6px 28px 0;
+    font-size: .72rem; color: #888;
+  }
+  .axis-legend-v {
+    display: flex; flex-direction: column; justify-content: space-between;
+    font-size: .72rem; color: #888; width: 28px; padding: 14px 0;
+  }
+
+  /* ── SIDEBAR ── */
+  aside { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel {
+    background: #fff; border-radius: 10px; padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel h2 { font-size: .9rem; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+
+  /* Add form */
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: .78rem; font-weight: 600; color: #444; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 7px 10px; border: 1.5px solid var(--border);
+    border-radius: 6px; font-size: .82rem; font-family: inherit;
+    transition: border-color .15s; background: #fafbfc;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--accent); background: #fff;
+  }
+  .form-group textarea { resize: vertical; min-height: 52px; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    border-radius: 7px; padding: 10px; text-align: center;
+  }
+  .stat-box .num { font-size: 1.4rem; font-weight: 800; }
+  .stat-box .lbl { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+  .stat-qw  { background: var(--green-bg);  color: var(--green); }
+  .stat-mp  { background: var(--yellow-bg); color: #7d6608; }
+  .stat-fi  { background: #eef4fb;          color: var(--accent); }
+  .stat-th  { background: var(--gray-bg);   color: var(--gray); }
+
+  /* Legend */
+  .legend-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .legend-text { font-size: .78rem; color: #444; line-height: 1.4; }
+  .legend-text strong { display: block; color: #222; font-size: .8rem; }
+
+  /* Export */
+  .export-list { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 12px; padding: 28px;
+    max-width: 420px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,.2);
+  }
+  .modal h3 { font-size: 1rem; color: var(--navy); margin-bottom: 16px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .btn-cancel { background: #f0f2f5; color: #444; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .quadrant { min-height: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Impact &amp; Effort Matrix</h1>
+    <p>Drag initiatives into quadrants &nbsp;·&nbsp; Add, edit, and export your priorities</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="clearAll()">Clear All</button>
+    <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+    <button class="btn btn-primary" onclick="exportHTML()">Save HTML</button>
+  </div>
+</header>
+
+<main>
+  <!-- MATRIX -->
+  <div class="matrix-wrap">
+    <div class="axis-label-top">← LOW EFFORT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; HIGH EFFORT →</div>
+    <div class="matrix-row">
+      <div class="axis-label-side-wrap" style="display:flex;flex-direction:column;width:28px;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+          <span class="axis-label-side">HIGH IMPACT ↑</span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+          <span class="axis-label-side">LOW IMPACT ↓</span>
+        </div>
+      </div>
+      <div class="matrix-grid" id="matrixGrid">
+
+        <!-- Q1: High Impact, Low Effort = Quick Wins -->
+        <div class="quadrant q-quick-wins" id="q-quick-wins" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'q-quick-wins')">
+          <div class="q-badge" id="badge-q-quick-wins">3</div>
+          <div class="q-header">
+            <div class="q-title">Quick Wins</div>
+            <div class="q-subtitle">High Impact · Low Effort — Do first</div>
+          </div>
+          <div class="q-items" id="items-q-quick-wins">
+            <div class="q-drop-hint" style="display: none;">Drop items here</div>
+          <div class="card" id="item-1" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-1')" title="Remove">×</button>
+      <div class="card-title">FCR coaching programme</div>
+      <div class="card-meta">👤 QA Lead</div>
+      <div class="card-meta" style="margin-top:2px">📝 Weekly 1:1 coaching tied to FCR data</div>
+    </div><div class="card" id="item-2" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-2')" title="Remove">×</button>
+      <div class="card-title">Reduce ACW from 90s to 60s</div>
+      <div class="card-meta">👤 Ops Manager</div>
+      <div class="card-meta" style="margin-top:2px">📝 Define wrap steps, remove manual logging</div>
+    </div><div class="card" id="item-4" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-4')" title="Remove">×</button>
+      <div class="card-title">Launch post-call CSAT survey</div>
+      <div class="card-meta">👤 CX Team</div>
+      <div class="card-meta" style="margin-top:2px">📝 SMS survey within 1hr of call end</div>
+    </div></div>
+        </div>
+
+        <!-- Q2: High Impact, High Effort = Major Projects -->
+        <div class="quadrant q-major-proj" id="q-major-proj" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'q-major-proj')">
+          <div class="q-badge" id="badge-q-major-proj">2</div>
+          <div class="q-header">
+            <div class="q-title">Major Projects</div>
+            <div class="q-subtitle">High Impact · High Effort — Plan carefully</div>
+          </div>
+          <div class="q-items" id="items-q-major-proj">
+            <div class="q-drop-hint" style="display: none;">Drop items here</div>
+          <div class="card" id="item-3" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-3')" title="Remove">×</button>
+      <div class="card-title">Implement WFM tool</div>
+      <div class="card-meta">👤 Workforce</div>
+      <div class="card-meta" style="margin-top:2px">📝 Full forecasting and scheduling platform</div>
+    </div><div class="card" id="item-5" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-5')" title="Remove">×</button>
+      <div class="card-title">Rebuild IVR menu</div>
+      <div class="card-meta">👤 Tech</div>
+      <div class="card-meta" style="margin-top:2px">📝 Reduce 6-option IVR to 3 key paths</div>
+    </div></div>
+        </div>
+
+        <!-- Q3: Low Impact, Low Effort = Fill-ins -->
+        <div class="quadrant q-fill-ins" id="q-fill-ins" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'q-fill-ins')">
+          <div class="q-badge" id="badge-q-fill-ins">1</div>
+          <div class="q-header">
+            <div class="q-title">Fill-ins</div>
+            <div class="q-subtitle">Low Impact · Low Effort — Do if bandwidth allows</div>
+          </div>
+          <div class="q-items" id="items-q-fill-ins">
+            <div class="q-drop-hint" style="display: none;">Drop items here</div>
+          <div class="card" id="item-6" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-6')" title="Remove">×</button>
+      <div class="card-title">Update agent knowledge base</div>
+      <div class="card-meta">👤 Training</div>
+      <div class="card-meta" style="margin-top:2px">📝 Quarterly refresh of top 20 call drivers</div>
+    </div></div>
+        </div>
+
+        <!-- Q4: Low Impact, High Effort = Thankless Tasks -->
+        <div class="quadrant q-thankless" id="q-thankless" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'q-thankless')">
+          <div class="q-badge" id="badge-q-thankless">1</div>
+          <div class="q-header">
+            <div class="q-title">Thankless Tasks</div>
+            <div class="q-subtitle">Low Impact · High Effort — Avoid or delegate</div>
+          </div>
+          <div class="q-items" id="items-q-thankless">
+            <div class="q-drop-hint" style="display: none;">Drop items here</div>
+          <div class="card" id="item-7" draggable="true">
+      <button class="card-del" onclick="requestDelete('item-7')" title="Remove">×</button>
+      <div class="card-title">Manual shift schedule process</div>
+      <div class="card-meta">👤 Supervisor</div>
+      <div class="card-meta" style="margin-top:2px">📝 Currently done in spreadsheets</div>
+    </div></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="axis-legend">
+      <span>← Quick to implement</span>
+      <span>Requires significant resources →</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside>
+    <!-- Add Initiative -->
+    <div class="panel">
+      <h2>+ Add Initiative</h2>
+      <div class="form-group">
+        <label>Initiative Name *</label>
+        <input type="text" id="inp-title" placeholder="e.g. Reduce AHT by 30s" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label>Owner</label>
+        <input type="text" id="inp-owner" placeholder="e.g. Ops Team" maxlength="40">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="inp-notes" placeholder="Optional context…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Start in quadrant</label>
+        <select id="inp-quad">
+          <option value="q-quick-wins">Quick Wins (High Impact · Low Effort)</option>
+          <option value="q-major-proj">Major Projects (High Impact · High Effort)</option>
+          <option value="q-fill-ins">Fill-ins (Low Impact · Low Effort)</option>
+          <option value="q-thankless">Thankless Tasks (Low Impact · High Effort)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addItem()">Add to Matrix</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel">
+      <h2>Summary</h2>
+      <div class="stats-grid">
+        <div class="stat-box stat-qw"><div class="num" id="stat-qw">3</div><div class="lbl">Quick Wins</div></div>
+        <div class="stat-box stat-mp"><div class="num" id="stat-mp">2</div><div class="lbl">Major Proj.</div></div>
+        <div class="stat-box stat-fi"><div class="num" id="stat-fi">1</div><div class="lbl">Fill-ins</div></div>
+        <div class="stat-box stat-th"><div class="num" id="stat-th">1</div><div class="lbl">Thankless</div></div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="panel">
+      <h2>Quadrant Guide</h2>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--green)"></div>
+        <div class="legend-text"><strong>Quick Wins</strong>High impact, low effort. Prioritise immediately — these deliver fast value with minimal investment.</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#b8860b"></div>
+        <div class="legend-text"><strong>Major Projects</strong>High impact, high effort. Schedule carefully with proper resources, milestones, and sponsorship.</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--accent)"></div>
+        <div class="legend-text"><strong>Fill-ins</strong>Low impact, low effort. Tackle when bandwidth allows — don't let them crowd out higher-value work.</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--gray)"></div>
+        <div class="legend-text"><strong>Thankless Tasks</strong>Low impact, high effort. Avoid, delegate, or eliminate. These consume resources without meaningful return.</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Delete confirm modal -->
+<div class="modal-backdrop" id="delModal">
+  <div class="modal">
+    <h3>Remove this initiative?</h3>
+    <p style="font-size:.85rem;color:#555">This will permanently remove the item from the matrix.</p>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn" style="background:#922B21;color:#fff" onclick="confirmDelete()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── State ──
+  let items = {};       // id -> {title, owner, notes, quadrant}
+  let idCounter = 0;
+  let dragId = null;
+  let pendingDelete = null;
+
+  // Pre-load with call-center examples
+  const examples = [
+    { title: "FCR coaching programme", owner: "QA Lead", notes: "Weekly 1:1 coaching tied to FCR data", quadrant: "q-quick-wins" },
+    { title: "Reduce ACW from 90s to 60s", owner: "Ops Manager", notes: "Define wrap steps, remove manual logging", quadrant: "q-quick-wins" },
+    { title: "Implement WFM tool", owner: "Workforce", notes: "Full forecasting and scheduling platform", quadrant: "q-major-proj" },
+    { title: "Launch post-call CSAT survey", owner: "CX Team", notes: "SMS survey within 1hr of call end", quadrant: "q-quick-wins" },
+    { title: "Rebuild IVR menu", owner: "Tech", notes: "Reduce 6-option IVR to 3 key paths", quadrant: "q-major-proj" },
+    { title: "Update agent knowledge base", owner: "Training", notes: "Quarterly refresh of top 20 call drivers", quadrant: "q-fill-ins" },
+    { title: "Manual shift schedule process", owner: "Supervisor", notes: "Currently done in spreadsheets", quadrant: "q-thankless" },
+  ];
+
+  window.onload = () => {
+    examples.forEach(e => createItem(e.title, e.owner, e.notes, e.quadrant));
+  };
+
+  // ── Create / Render ──
+  function createItem(title, owner, notes, quadrant) {
+    const id = 'item-' + (++idCounter);
+    items[id] = { title, owner, notes, quadrant };
+    renderItem(id);
+    updateStats();
+  }
+
+  function renderItem(id) {
+    const item = items[id];
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.id = id;
+    el.draggable = true;
+    el.innerHTML = `
+      <button class="card-del" onclick="requestDelete('${id}')" title="Remove">×</button>
+      <div class="card-title">${escHtml(item.title)}</div>
+      ${item.owner ? `<div class="card-meta">👤 ${escHtml(item.owner)}</div>` : ''}
+      ${item.notes ? `<div class="card-meta" style="margin-top:2px">📝 ${escHtml(item.notes)}</div>` : ''}
+    `;
+    el.addEventListener('dragstart', e => {
+      dragId = id;
+      setTimeout(() => el.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      dragId = null;
+    });
+    const container = document.getElementById('items-' + item.quadrant);
+    hidePlaceholder(container);
+    container.appendChild(el);
+  }
+
+  function hidePlaceholder(container) {
+    const hint = container.querySelector('.q-drop-hint');
+    if (hint) hint.style.display = 'none';
+  }
+
+  function showPlaceholderIfEmpty(container) {
+    const cards = container.querySelectorAll('.card');
+    if (cards.length === 0) {
+      const hint = container.querySelector('.q-drop-hint');
+      if (hint) hint.style.display = '';
+    }
+  }
+
+  // ── Add ──
+  function addItem() {
+    const title = document.getElementById('inp-title').value.trim();
+    if (!title) { document.getElementById('inp-title').focus(); return; }
+    const owner  = document.getElementById('inp-owner').value.trim();
+    const notes  = document.getElementById('inp-notes').value.trim();
+    const quad   = document.getElementById('inp-quad').value;
+    createItem(title, owner, notes, quad);
+    document.getElementById('inp-title').value = '';
+    document.getElementById('inp-owner').value = '';
+    document.getElementById('inp-notes').value = '';
+    document.getElementById('inp-title').focus();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement === document.getElementById('inp-title')) addItem();
+  });
+
+  // ── Drag & Drop ──
+  function onDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+    e.dataTransfer.dropEffect = 'move';
+  }
+
+  function onDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+
+  function onDrop(e, quadrant) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    if (!dragId || items[dragId].quadrant === quadrant) return;
+
+    const oldQuad = items[dragId].quadrant;
+    const oldContainer = document.getElementById('items-' + oldQuad);
+    const el = document.getElementById(dragId);
+    oldContainer.removeChild(el);
+    showPlaceholderIfEmpty(oldContainer);
+
+    items[dragId].quadrant = quadrant;
+    const newContainer = document.getElementById('items-' + quadrant);
+    hidePlaceholder(newContainer);
+    newContainer.appendChild(el);
+    updateStats();
+  }
+
+  // ── Delete ──
+  function requestDelete(id) {
+    pendingDelete = id;
+    document.getElementById('delModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('delModal').classList.remove('open');
+    pendingDelete = null;
+  }
+
+  function confirmDelete() {
+    if (!pendingDelete) return;
+    const item = items[pendingDelete];
+    const container = document.getElementById('items-' + item.quadrant);
+    const el = document.getElementById(pendingDelete);
+    container.removeChild(el);
+    showPlaceholderIfEmpty(container);
+    delete items[pendingDelete];
+    pendingDelete = null;
+    closeModal();
+    updateStats();
+  }
+
+  // ── Stats ──
+  function updateStats() {
+    const counts = { 'q-quick-wins': 0, 'q-major-proj': 0, 'q-fill-ins': 0, 'q-thankless': 0 };
+    Object.values(items).forEach(it => counts[it.quadrant]++);
+    document.getElementById('stat-qw').textContent = counts['q-quick-wins'];
+    document.getElementById('stat-mp').textContent = counts['q-major-proj'];
+    document.getElementById('stat-fi').textContent = counts['q-fill-ins'];
+    document.getElementById('stat-th').textContent = counts['q-thankless'];
+    document.getElementById('badge-q-quick-wins').textContent = counts['q-quick-wins'];
+    document.getElementById('badge-q-major-proj').textContent = counts['q-major-proj'];
+    document.getElementById('badge-q-fill-ins').textContent   = counts['q-fill-ins'];
+    document.getElementById('badge-q-thankless').textContent  = counts['q-thankless'];
+  }
+
+  // ── Clear ──
+  function clearAll() {
+    if (!Object.keys(items).length) return;
+    if (!confirm('Remove all items from the matrix?')) return;
+    Object.keys(items).forEach(id => {
+      const it = items[id];
+      document.getElementById(id)?.remove();
+    });
+    items = {};
+    ['q-quick-wins','q-major-proj','q-fill-ins','q-thankless'].forEach(q => {
+      showPlaceholderIfEmpty(document.getElementById('items-' + q));
+    });
+    updateStats();
+  }
+
+  // ── Export CSV ──
+  function exportCSV() {
+    const rows = [['Title','Owner','Notes','Quadrant']];
+    const labels = {
+      'q-quick-wins': 'Quick Wins',
+      'q-major-proj': 'Major Projects',
+      'q-fill-ins': 'Fill-ins',
+      'q-thankless': 'Thankless Tasks'
+    };
+    Object.values(items).forEach(it => {
+      rows.push([`"${it.title.replace(/"/g,'""')}"`, `"${(it.owner||'').replace(/"/g,'""')}"`, `"${(it.notes||'').replace(/"/g,'""')}"`, labels[it.quadrant]]);
+    });
+    const csv = rows.map(r => r.join(',')).join('\n');
+    download('Impact_Effort_Matrix.csv', csv, 'text/csv');
+  }
+
+  // ── Save HTML ──
+  function exportHTML() {
+    const snapshot = document.documentElement.outerHTML;
+    download('Impact_Effort_Matrix_saved.html', snapshot, 'text/html');
+  }
+
+  function download(filename, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = filename;
+    a.click();
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+
+
+</body></html>
