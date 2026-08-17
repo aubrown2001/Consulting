@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE Technical Discovery Guide — NICE CXone</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1a2e4a;--accent:#0057b8;--teal:#00a3a3;--green:#1a7a4a;
+  --amber:#b8860b;--red:#922B21;--lgreen:#e8f5ee;--lamber:#fef9e7;
+  --lred:#fdecea;--lblue:#e8f0fb;--lgray:#f4f6fa;--border:#d0d5dd;
+  --text:#1a1a2e;--muted:#5a6373;--white:#fff;--shadow:0 2px 12px rgba(0,0,0,.1)
+}
+body{font-family:'Segoe UI',Calibri,sans-serif;background:#f0f3f8;color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-badge{background:var(--teal);color:#fff;font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:4px;letter-spacing:.08em;text-transform:uppercase}
+header h1{font-size:1.1rem;font-weight:700}
+header p{font-size:.72rem;opacity:.65;margin-top:2px}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600;transition:opacity .15s;white-space:nowrap}
+.btn:hover{opacity:.85}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-accent{background:var(--teal);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:#922B21;color:#fff}
+
+/* PHASE BAR */
+.phases{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0;overflow-x:auto;flex-shrink:0}
+.phase-item{padding:10px 16px;font-size:.73rem;font-weight:700;color:#aaa;cursor:default;border-bottom:3px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;display:flex;align-items:center;gap:6px}
+.phase-item.active{color:var(--accent);border-bottom-color:var(--accent)}
+.phase-item.done{color:var(--green)}
+.phase-num{width:18px;height:18px;border-radius:50%;background:#ddd;color:#888;font-size:.65rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phase-item.active .phase-num{background:var(--accent);color:#fff}
+.phase-item.done .phase-num{background:var(--green);color:#fff}
+
+/* MAIN */
+main{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px 28px;flex:1;max-width:1400px;width:100%;margin:0 auto;align-items:start}
+
+/* QUESTION PANEL */
+.q-panel{background:var(--white);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.q-header{background:var(--navy);padding:18px 22px;position:relative}
+.q-phase-tag{font-size:.68rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.q-cxone{font-size:.68rem;color:rgba(255,255,255,.55);margin-bottom:4px}
+.q-cxone span{background:rgba(0,163,163,.25);color:var(--teal);padding:2px 7px;border-radius:3px;font-weight:600}
+.q-text{font-size:1.18rem;font-weight:700;color:#fff;line-height:1.45}
+
+/* TIP */
+.tip-toggle{background:none;border:none;cursor:pointer;font-size:.72rem;color:rgba(255,255,255,.5);padding:8px 22px 0;display:flex;align-items:center;gap:5px;text-align:left}
+.tip-toggle:hover{color:rgba(255,255,255,.8)}
+.tip-box{margin:0 22px;padding:10px 12px;background:rgba(0,163,163,.12);border-left:3px solid var(--teal);border-radius:0 4px 4px 0;font-size:.78rem;color:rgba(255,255,255,.8);line-height:1.5;display:none}
+.tip-box.open{display:block}
+.probe{font-size:.74rem;color:rgba(255,255,255,.6);font-style:italic;margin-top:6px}
+
+/* ANSWERS */
+.answers{padding:18px 22px;display:flex;flex-direction:column;gap:9px}
+.ans-btn{background:var(--lgray);border:1.5px solid var(--border);border-radius:8px;padding:12px 16px;text-align:left;cursor:pointer;font-size:.86rem;color:var(--text);font-family:inherit;transition:background .15s,border-color .15s,transform .1s;display:flex;align-items:center;gap:10px}
+.ans-btn:hover{background:var(--lblue);border-color:var(--accent);transform:translateX(2px)}
+.ans-btn:active{transform:translateX(0)}
+.ans-icon{font-size:1rem;flex-shrink:0}
+.ans-text{flex:1;font-weight:500}
+.ans-sub{font-size:.72rem;color:var(--muted);margin-top:2px;font-weight:400}
+
+/* NOTES */
+.notes-area{padding:0 22px 18px}
+.notes-label{font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.notes-ta{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;font-size:.82rem;color:var(--text);resize:vertical;min-height:68px;background:#fafbfc;transition:border-color .15s}
+.notes-ta:focus{outline:none;border-color:var(--accent);background:#fff}
+
+/* NAV */
+.q-nav{padding:12px 22px;border-top:1px solid var(--border);background:var(--lgray);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nav-left{display:flex;gap:8px}
+.btn-back{background:#fff;color:var(--muted);border:1.5px solid var(--border);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600;transition:border-color .15s}
+.btn-back:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn-back:disabled{opacity:.4;cursor:not-allowed}
+.btn-skip{background:#fff;color:var(--muted);border:1.5px solid var(--border);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600}
+.btn-skip:hover{border-color:var(--amber);color:var(--amber)}
+.btn-next{background:var(--accent);color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:.83rem;font-weight:700;transition:opacity .15s}
+.btn-next:hover{opacity:.88}
+
+/* SIDEBAR */
+aside{display:flex;flex-direction:column;gap:16px;position:sticky;top:20px}
+.panel{background:#fff;border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.panel-hdr{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.76rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:6px}
+
+/* SUMMARY */
+.summary-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
+.tag{padding:3px 9px;border-radius:12px;font-size:.71rem;font-weight:700;background:var(--lblue);color:var(--accent)}
+.tag.risk{background:var(--lred);color:var(--red)}
+.tag.revenue{background:var(--lgreen);color:var(--green)}
+.tag.cost{background:var(--lamber);color:var(--amber)}
+.tag.feature{background:#f3e5f5;color:#7b1fa2}
+.finding{font-size:.78rem;color:var(--text);padding:6px 10px;background:var(--lgray);border-radius:5px;border-left:3px solid var(--teal);line-height:1.4}
+.finding strong{display:block;font-size:.7rem;color:var(--muted);margin-bottom:2px}
+
+/* CXone modules */
+.modules-list{padding:12px 16px;display:flex;flex-direction:column;gap:5px}
+.module-item{display:flex;align-items:center;gap:8px;font-size:.78rem;padding:5px 8px;border-radius:5px;background:var(--lgray)}
+.module-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.module-name{font-weight:600;color:var(--navy)}
+.module-reason{font-size:.7rem;color:var(--muted)}
+
+/* SUMMARY PAGE */
+#summary-page{display:none;padding:28px;max-width:900px;margin:0 auto;flex:1}
+.sum-header{background:var(--navy);color:#fff;padding:24px 28px;border-radius:12px 12px 0 0}
+.sum-header h2{font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.sum-header p{font-size:.82rem;opacity:.65}
+.sum-body{background:#fff;border-radius:0 0 12px 12px;box-shadow:var(--shadow)}
+.sum-section{padding:20px 28px;border-bottom:1px solid var(--border)}
+.sum-section:last-child{border-bottom:none}
+.sum-section h3{font-size:.78rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.impact-box{border-radius:8px;padding:14px;text-align:center}
+.impact-box .val{font-size:1.6rem;font-weight:800}
+.impact-box .lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-top:3px}
+.impact-cost{background:var(--lamber);color:var(--amber)}
+.impact-rev{background:var(--lgreen);color:var(--green)}
+.impact-risk{background:var(--lred);color:var(--red)}
+.sum-notes{display:flex;flex-direction:column;gap:8px}
+.sum-note{padding:10px 14px;background:var(--lgray);border-radius:6px;border-left:3px solid var(--accent)}
+.sum-note .qtext{font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+.sum-note .ntext{font-size:.82rem;color:var(--text)}
+.modules-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mod-card{background:var(--lblue);border-radius:7px;padding:10px 12px}
+.mod-card .name{font-size:.82rem;font-weight:700;color:var(--navy)}
+.mod-card .reason{font-size:.72rem;color:var(--muted);margin-top:2px}
+.next-steps{display:flex;flex-direction:column;gap:6px;counter-reset:steps}
+.step{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--lgray);border-radius:6px;font-size:.82rem}
+.step-num{background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;margin-top:1px}
+.sum-actions{padding:20px 28px;display:flex;gap:10px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  main{grid-template-columns:1fr}
+  aside{position:static}
+  .impact-grid{grid-template-columns:1fr}
+  .modules-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">NICE CXone</div>
+    <div>
+      <h1>SE Technical Discovery Guide</h1>
+      <p>Click through the decision tree in real time during your discovery call</p>
+    </div>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn btn-ghost" onclick="resetSession()">↺ Reset</button>
+    <button class="btn btn-accent" onclick="printSummary()">⎙ Print Summary</button>
+  </div>
+</header>
+
+<div class="phases" id="phases"></div>
+
+<main id="main-layout">
+  <!-- Question Panel -->
+  <div class="q-panel" id="q-panel">
+    <div class="q-header">
+      <div class="q-phase-tag" id="q-phase"></div>
+      <div class="q-cxone" id="q-cxone" style="display:none">CXone Module: <span id="q-cxone-text"></span></div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <button class="tip-toggle" onclick="toggleTip()" id="tip-toggle">💡 Show SE Coaching Tip</button>
+    <div class="tip-box" id="tip-box">
+      <div id="tip-text"></div>
+      <div class="probe" id="probe-text"></div>
+    </div>
+    <div class="answers" id="answers"></div>
+    <div class="notes-area">
+      <div class="notes-label">📝 Prospect's Response / Your Notes</div>
+      <textarea class="notes-ta" id="notes-input" placeholder="Type what they said here…" oninput="saveNote()"></textarea>
+    </div>
+    <div class="q-nav">
+      <div class="nav-left">
+        <button class="btn-back" id="btn-back" onclick="goBack()" disabled>← Back</button>
+        <button class="btn-skip" id="btn-skip" onclick="skipTopic()" style="display:none">Skip Topic →</button>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="goNext()" style="display:none">Next →</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="panel">
+      <div class="panel-hdr">📋 Discovery Summary</div>
+      <div class="summary-body">
+        <div>
+          <div style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em">Pain Tags</div>
+          <div class="tag-list" id="tag-list"><span style="font-size:.75rem;color:#bbb;font-style:italic">Listening…</span></div>
+        </div>
+        <div>
+          <div style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em">Key Findings</div>
+          <div id="findings-list" style="display:flex;flex-direction:column;gap:5px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">⚡ CXone Modules Flagged</div>
+      <div class="modules-list" id="modules-list">
+        <div style="font-size:.75rem;color:#bbb;font-style:italic;padding:4px 0">Modules appear as you discover pain points…</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- SUMMARY PAGE -->
+<div id="summary-page">
+  <div class="sum-header">
+    <h2>Discovery Complete ✓</h2>
+    <p id="sum-date"></p>
+  </div>
+  <div class="sum-body">
+    <div class="sum-section">
+      <h3>Business Impact Summary</h3>
+      <div class="impact-grid">
+        <div class="impact-box impact-cost">
+          <div class="val" id="sum-cost-count">0</div>
+          <div class="lbl">Cost Signals</div>
+        </div>
+        <div class="impact-box impact-rev">
+          <div class="val" id="sum-rev-count">0</div>
+          <div class="lbl">Revenue Signals</div>
+        </div>
+        <div class="impact-box impact-risk">
+          <div class="val" id="sum-risk-count">0</div>
+          <div class="lbl">Risk Signals</div>
+        </div>
+      </div>
+      <div class="tag-list" id="sum-tags"></div>
+    </div>
+    <div class="sum-section">
+      <h3>Recommended CXone Modules</h3>
+      <div class="modules-grid" id="sum-modules"></div>
+    </div>
+    <div class="sum-section">
+      <h3>Discovery Notes</h3>
+      <div class="sum-notes" id="sum-notes"></div>
+    </div>
+    <div class="sum-section">
+      <h3>Suggested Next Steps</h3>
+      <div class="next-steps" id="sum-nextsteps"></div>
+    </div>
+    <div class="sum-actions">
+      <button class="btn btn-green" onclick="printSummary()">⎙ Print / Save as PDF</button>
+      <button class="btn btn-ghost" style="background:var(--navy);color:#fff" onclick="resetSession()">↺ Start New Discovery</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DISCOVERY TREE
+// ══════════════════════════════════════════════
+const TREE = {
+
+  // ─── PHASE 1: OPENING ───
+  'start': {
+    phase:'Opening', phaseNum:1,
+    question:"Tell me — why are you looking at new technology right now?",
+    tip:"Let them talk freely for 60+ seconds. Don't interrupt. Listen for emotional language (frustrated, embarrassed, stuck), urgency signals, and who's driving the initiative internally.",
+    probe:"What made this a priority right now versus six months ago?",
+    type:'choice',
+    answers:[
+      {text:"Our current technology is out of date / legacy on-premise", icon:"🏚️", sub:"Platform feels old, unsupported, or near end-of-life", next:'legacy-what', tags:['🔧 Legacy Platform'], impacts:['risk']},
+      {text:"We want to migrate to the cloud", icon:"☁️", sub:"Moving off on-premise infrastructure to cloud delivery", next:'cloud-why', tags:['☁️ Cloud Migration'], impacts:['cost']},
+      {text:"We're unhappy with our current vendor", icon:"⚠️", sub:"Contract, support, pricing, or roadmap concerns", next:'vendor-what', tags:['⚠️ Vendor Issues'], impacts:['risk']},
+      {text:"We have new requirements we can't meet today", icon:"🚀", sub:"New channels, AI, integrations, or capabilities needed", next:'req-what', tags:['🚀 New Requirements'], impacts:['revenue']},
+      {text:"We're losing ground to competitors", icon:"📊", sub:"Customer experience or agent experience falling behind", next:'comp-cx', tags:['📊 Competitive Gap'], impacts:['revenue']},
+      {text:"We're growing and need to scale", icon:"📈", sub:"Volume growth, new sites, or M&A driving expansion", next:'req-what', tags:['📈 Growth & Scale'], impacts:['cost','revenue']},
+    ]
+  },
+
+  // ─── PHASE 2: PAIN – LEGACY ───
+  'legacy-what': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What specifically feels out of date about your current platform? What can't it do that you need it to do?",
+    tip:"Listen for gaps in capability (no omnichannel, no AI, no real-time reporting) vs. infrastructure concerns (uptime, support, integrations). These map to different CXone value pillars.",
+    probe:"If you could wave a wand and fix one thing today, what would it be?",
+    type:'choice',
+    answers:[
+      {text:"Reliability and uptime — we have too many outages", icon:"🔴", sub:"System goes down, calls drop, no SLA confidence", next:'legacy-reliability', tags:['🔴 Reliability Issues'], impacts:['risk','cost']},
+      {text:"We're voice-only — missing digital channels", icon:"💬", sub:"Customers want chat, email, SMS, or social and we can't serve them", next:'legacy-channels', tags:['💬 Missing Digital Channels'], impacts:['revenue']},
+      {text:"No AI or automation — everything is manual", icon:"🤖", sub:"No virtual agents, no agent assist, no intelligent routing", next:'legacy-ai', tags:['🤖 No AI / Automation'], impacts:['cost','revenue']},
+      {text:"Reporting is terrible — no real-time visibility", icon:"📉", sub:"Historical data only, no dashboards, can't see what's happening now", next:'legacy-reporting', tags:['📉 Poor Reporting'], impacts:['risk']},
+      {text:"WFM is manual or broken — scheduling is a nightmare", icon:"📅", sub:"Spreadsheet-based, no forecasting accuracy, agents always over or under-staffed", next:'legacy-wfm', tags:['📅 WFM Gap'], impacts:['cost']},
+      {text:"Vendor support ending — platform is end-of-life", icon:"⏱️", sub:"Vendor has announced EOL or our version is no longer supported", next:'legacy-eol', tags:['⏱️ Platform EOL'], impacts:['risk']},
+    ]
+  },
+
+  'legacy-reliability': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Tell me about the last time you had a significant outage. What happened and what was the business impact?",
+    tip:"Quantify downtime cost: agents idle × avg fully-loaded cost/hr + lost handle time + customer escalations. Even 30 mins/month of downtime adds up fast. Push for a dollar figure.",
+    probe:"Have you calculated what an hour of downtime costs your business?",
+    type:'next', next:'legacy-cost-impact',
+    tags:['🔴 Downtime / Outages'], impacts:['risk','cost']
+  },
+
+  'legacy-cost-impact': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Beyond outages — what is the total cost of staying on this platform? Think about maintenance contracts, integration workarounds, manual processes, and agent productivity loss.",
+    tip:"This is your TCO conversation. On-premise platforms often have hidden costs: server hardware, IT staff, version upgrades, custom integrations that break. Help them see the full picture.",
+    probe:"What does your IT team spend maintaining this system today?",
+    type:'next', next:'env-size',
+    tags:['💸 High TCO'], impacts:['cost']
+  },
+
+  'legacy-channels': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Which channels are your customers asking for that you can't support today? And what's happening to those customers right now?",
+    tip:"Customers don't disappear — they go elsewhere or escalate to more expensive channels. The cost of not having digital = deflection failure + channel cost inefficiency + CSAT impact.",
+    probe:"Are customers abandoning because they can't reach you on their preferred channel?",
+    type:'next', next:'legacy-channel-impact',
+    tags:['📱 Channel Gaps'], impacts:['revenue']
+  },
+
+  'legacy-channel-impact': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What do you estimate you're losing in CSAT or customer retention because you're not meeting customers on their preferred channels?",
+    tip:"A 5-point CSAT drop typically correlates to a 1-2% increase in churn. For a 500-agent center, that's material revenue. Push them to put a number on it.",
+    probe:"Has leadership tied a number to what better digital CX would mean for retention?",
+    type:'next', next:'env-size',
+    tags:['📉 CSAT / Retention Risk'], impacts:['revenue']
+  },
+
+  'legacy-ai': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Walk me through a typical call today. Where do agents spend the most time on manual, repetitive tasks that should be automated?",
+    tip:"Common AI pain: agents manually taking notes, re-keying data into CRM, searching knowledge bases mid-call, reading scripts verbatim. Each task = AHT cost you can quantify.",
+    probe:"What would your AHT look like if agents had real-time guidance and auto-summaries?",
+    type:'next', next:'legacy-ai-impact',
+    tags:['⏱️ High AHT / Manual Work'], impacts:['cost']
+  },
+
+  'legacy-ai-impact': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"If you could reduce AHT by 30-60 seconds per call and eliminate post-call wrap time — what would that mean for agent capacity and cost?",
+    tip:"CXone Enlighten can drive 45-90s AHT reduction via real-time guidance + auto-summary. At 25,000 calls/month, 60s savings = 416 agent-hours freed. Quantify that against agent cost.",
+    probe:"How many agents could you avoid hiring if you reduced AHT by 15%?",
+    type:'next', next:'env-size',
+    tags:['📉 AHT Reduction Opportunity'], impacts:['cost']
+  },
+
+  'legacy-reporting': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What decisions are you making blind right now because you don't have real-time data? Give me an example from last week.",
+    tip:"The most powerful framing: 'What did you find out too late?' — supervisors finding out an SL breach at end of shift instead of during it. That gap has a real cost.",
+    probe:"When was the last time you caught a performance issue too late because the data wasn't there?",
+    type:'next', next:'legacy-report-impact',
+    tags:['👁️ Real-Time Visibility Gap'], impacts:['risk']
+  },
+
+  'legacy-report-impact': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"How much time does your operations team spend manually pulling reports and building spreadsheets each week?",
+    tip:"Manual reporting overhead is often 5-10 hours/week for analysts. At $50k/year that's $7-14k wasted annually on tasks CXone Analytics automates in real time.",
+    probe:"If your supervisors had live wallboards and automatic alerts, what would they do differently?",
+    type:'next', next:'env-size',
+    tags:['📊 Reporting Inefficiency'], impacts:['cost']
+  },
+
+  'legacy-wfm': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"How are you forecasting call volume and building schedules today? What breaks down most often?",
+    tip:"Spreadsheet WFM creates a cycle: bad forecasts → wrong staffing → SL misses → overtime costs OR idle agents. CXone WFM can cut forecasting error by 30-50%.",
+    probe:"How much are you spending on overtime to cover forecast misses?",
+    type:'next', next:'env-size',
+    tags:['📅 Forecasting Inaccuracy'], impacts:['cost']
+  },
+
+  'legacy-eol': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"When does support end, and what happens to your operation if you're still on this platform when it does?",
+    tip:"EOL creates a hard timeline — this is your urgency lever. No patches = security vulnerability. No support = you're self-maintaining a deprecated system. IT leadership hates this conversation.",
+    probe:"Is your security or IT team aware of what happens to your compliance posture when support ends?",
+    type:'next', next:'env-size',
+    tags:['⚠️ EOL / Security Risk'], impacts:['risk']
+  },
+
+  // ─── PHASE 2: PAIN – CLOUD ───
+  'cloud-why': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"When you say you want to move to the cloud — what's the primary driver? Cost, flexibility, innovation access, or something else?",
+    tip:"Cloud motivation matters: cost-driven buyers want TCO analysis; innovation-driven buyers want AI/roadmap; resilience-driven buyers want uptime SLAs. Tailor your pitch accordingly.",
+    probe:"Is this being driven by a business decision, an IT mandate, or a finance initiative?",
+    type:'choice',
+    answers:[
+      {text:"Reduce cost — we're spending too much on infrastructure", icon:"💰", sub:"Lower TCO, eliminate CapEx, reduce IT overhead", next:'cloud-tco', tags:['💰 Cost Reduction Driver'], impacts:['cost']},
+      {text:"Flexibility and elasticity — we need to scale up and down fast", icon:"🔄", sub:"Seasonal peaks, rapid growth, multi-site expansion", next:'cloud-scale', tags:['🔄 Scalability Needed'], impacts:['cost']},
+      {text:"Remote / hybrid workforce — agents working from anywhere", icon:"🏠", sub:"Home agents, geo-distributed teams, BPO flexibility", next:'cloud-remote', tags:['🏠 Remote Work / BYOD'], impacts:['cost']},
+      {text:"Disaster recovery and resilience", icon:"🛡️", sub:"Current DR is inadequate, worried about business continuity", next:'cloud-dr', tags:['🛡️ Resilience / DR'], impacts:['risk']},
+      {text:"Access to AI and innovation on the roadmap", icon:"🤖", sub:"Want continuous innovation without upgrade projects", next:'cloud-innovation', tags:['🚀 Innovation Access'], impacts:['revenue']},
+    ]
+  },
+
+  'cloud-tco': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What does your current contact center infrastructure cost you annually — hardware, software licenses, maintenance, and IT support staff?",
+    tip:"On-premise TCO is almost always underestimated. Include: server hardware refresh cycles, software maintenance (18-22% of license), IT headcount, data center costs, and upgrade project costs.",
+    probe:"When's the last time you did a full cost audit including IT labor and data center overhead?",
+    type:'next', next:'cloud-risk',
+    tags:['💸 On-Prem TCO'], impacts:['cost']
+  },
+
+  'cloud-scale': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Tell me about your seasonal peaks or growth plans. How far in advance do you have to provision capacity today, and what happens when you get it wrong?",
+    tip:"On-prem capacity decisions are 6-12 month lead times. Over-provision = wasted CapEx. Under-provision = SL breach. Cloud = provision in minutes. Quantify the cost of their last over/under.",
+    probe:"What happened last peak season — were you over-staffed or under-staffed?",
+    type:'next', next:'cloud-risk',
+    tags:['📈 Capacity Planning Risk'], impacts:['cost']
+  },
+
+  'cloud-remote': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What's your current work-from-home story for agents? What breaks down when an agent isn't in the building?",
+    tip:"On-prem = VPN dependency, SIP/phone hardware limitations, split supervision challenges. CXone delivers full agent capabilities via browser from any location. Ask about security and compliance for remote agents.",
+    probe:"If you had to send your entire contact center home tomorrow, could you do it in 24 hours?",
+    type:'next', next:'cloud-risk',
+    tags:['🏠 Remote Work Limitation'], impacts:['risk']
+  },
+
+  'cloud-dr': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Walk me through your DR plan today. If your primary data center went down, how long would it take to restore contact center operations?",
+    tip:"On-prem DR is expensive and usually untested. RTO of hours/days vs. CXone's geo-redundant cloud with automatic failover. Ask if they've tested their DR plan in the last 12 months.",
+    probe:"Have you tested your DR plan in the last year? What did you find?",
+    type:'next', next:'cloud-risk',
+    tags:['⚠️ DR / Business Continuity Gap'], impacts:['risk']
+  },
+
+  'cloud-innovation': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What capabilities are on your wish list that your current vendor can't deliver — or takes a 12-month upgrade project to get?",
+    tip:"On-prem upgrade cycles kill innovation. Every new feature requires a version upgrade, a project, a change freeze. Cloud = continuous delivery. Ask what they've been waiting for.",
+    probe:"What have you been waiting for your current vendor to deliver for more than a year?",
+    type:'next', next:'cloud-risk',
+    tags:['⏳ Innovation Backlog'], impacts:['revenue']
+  },
+
+  'cloud-risk': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"If you don't move to the cloud in the next 12-18 months — what happens to your business? What's the cost of inaction?",
+    tip:"Frame this as a risk conversation: competitors adopting AI faster, talent preferring cloud-native workplaces, escalating maintenance costs, security vulnerabilities. This creates urgency.",
+    probe:"What does your competition look like — are they further along the cloud journey than you?",
+    type:'next', next:'env-size',
+    tags:['⏱️ Cost of Inaction'], impacts:['risk']
+  },
+
+  // ─── PHASE 2: PAIN – VENDOR ───
+  'vendor-what': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What's the primary issue with your current vendor? Is it pricing, support quality, innovation pace, or something else?",
+    tip:"Vendor pain is an opening, not the close. Understand the underlying business problem — a poor vendor experience is a symptom. The real question is: what does a better vendor relationship unlock for you?",
+    probe:"Has your current vendor ever let you down at a critical moment? Tell me about that.",
+    type:'choice',
+    answers:[
+      {text:"Too expensive — pricing went up and we're not getting value", icon:"💸", sub:"Renewal increases, feature lock-paywalls, unexpected costs", next:'vendor-pricing', tags:['💸 Vendor Pricing Issue'], impacts:['cost']},
+      {text:"Support is poor — tickets go unresolved, slow response", icon:"🐌", sub:"SLAs missed, escalations take too long, lack of expertise", next:'vendor-support', tags:['🛠️ Poor Vendor Support'], impacts:['risk']},
+      {text:"No innovation — roadmap is stale, falling behind", icon:"📭", sub:"Competitors have features we don't, vendor is slow to innovate", next:'vendor-roadmap', tags:['📭 Stale Roadmap'], impacts:['revenue']},
+      {text:"Reliability — outages, bugs, and stability issues", icon:"🔴", sub:"Frequent incidents, known bugs not fixed, uptime concerns", next:'vendor-reliability', tags:['🔴 Vendor Reliability'], impacts:['risk']},
+    ]
+  },
+
+  'vendor-pricing': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What are you paying today per agent per month, and what do you feel you're getting for it? What would 'value' look like to you?",
+    tip:"Don't lead with price — lead with value realization. Often the issue isn't the number; it's that the platform doesn't deliver on its promise. Understand utilization vs. spend.",
+    probe:"What percentage of features you're paying for are you actually using?",
+    type:'next', next:'vendor-contract',
+    tags:['💰 Value / ROI Gap'], impacts:['cost']
+  },
+
+  'vendor-support': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Tell me about a time when a support issue significantly impacted your business. How long did resolution take and what was the cost?",
+    tip:"Quantify support failure: MTTR × call center cost per hour = real cost of poor support. NICE CXone's success teams are an enterprise differentiator vs. ticket-queue models.",
+    probe:"Do you have a named technical account manager or success manager today?",
+    type:'next', next:'vendor-contract',
+    tags:['📞 Support Escalation Cost'], impacts:['risk']
+  },
+
+  'vendor-roadmap': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What capability have you been waiting on your current vendor to deliver? How long have you been waiting, and what's the business impact of not having it?",
+    tip:"Roadmap lag is a revenue/CX cost. Every month without AI, omnichannel, or analytics is a month competitors are gaining. Help them quantify the delay in business terms.",
+    probe:"Has a customer or prospect ever chosen a competitor because of a capability you couldn't offer?",
+    type:'next', next:'vendor-contract',
+    tags:['⏳ Feature Gap / Roadmap Lag'], impacts:['revenue']
+  },
+
+  'vendor-reliability': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What is your current platform's uptime SLA, and what actually happens when they miss it? What's your recourse?",
+    tip:"Many on-prem vendors offer no SLA or credit-only remedies. NICE CXone offers 99.99% uptime SLA with financial consequences. The conversation about what happens when they miss SLA is powerful.",
+    probe:"Do you have a credit or remediation clause in your contract for downtime?",
+    type:'next', next:'vendor-contract',
+    tags:['⚠️ SLA / Uptime Risk'], impacts:['risk']
+  },
+
+  'vendor-contract': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"When does your current contract expire? And is there a renewal discussion happening internally?",
+    tip:"Contract timing = deal timing. Near-term renewal = urgency. Mid-contract = need a bigger business case for early termination. Know where you stand to set expectations for your sales process.",
+    probe:"Is anyone internally already scoping out alternatives, or are you the first to raise this?",
+    type:'next', next:'env-size',
+    tags:['📅 Contract Timing'], impacts:['cost']
+  },
+
+  // ─── PHASE 2: PAIN – REQUIREMENTS / GROWTH ───
+  'req-what': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What new capability is the business asking for that your current platform can't deliver? And who's making that request — the business or IT?",
+    tip:"New requirements signal strategic intent. Understand whether this is executive-driven (top-down mandate) or operational (bottom-up pain). Both are valid but need different champions.",
+    probe:"Is this a 'nice to have' or has leadership tied this to a specific business goal or OKR?",
+    type:'choice',
+    answers:[
+      {text:"AI and automation — agents need real-time guidance", icon:"🤖", sub:"Auto-summarization, agent assist, sentiment analysis, virtual agents", next:'req-ai', tags:['🤖 AI Requirement'], impacts:['cost','revenue']},
+      {text:"Omnichannel — we need to add digital channels", icon:"💬", sub:"Chat, email, SMS, social, WhatsApp, messaging apps", next:'req-channels', tags:['💬 Digital Channel Requirement'], impacts:['revenue']},
+      {text:"Outbound capability — we need to do proactive outreach", icon:"📤", sub:"Predictive dialing, campaigns, appointment reminders, surveys", next:'req-outbound-need', tags:['📤 Outbound Requirement'], impacts:['revenue']},
+      {text:"Better WFM / workforce planning tools", icon:"📅", sub:"Forecasting, scheduling, real-time adherence, capacity planning", next:'req-wfm', tags:['📅 WFM Requirement'], impacts:['cost']},
+      {text:"CRM integration — we need data at the agent's fingertips", icon:"🔗", sub:"Screen pop, embedded CRM, single pane of glass for agents", next:'req-integration', tags:['🔗 Integration Requirement'], impacts:['cost','revenue']},
+      {text:"Better analytics — we're flying blind", icon:"📊", sub:"Real-time dashboards, speech analytics, performance insights", next:'req-analytics', tags:['📊 Analytics Requirement'], impacts:['cost']},
+    ]
+  },
+
+  'req-ai': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What specific AI use cases matter most — self-service bots, real-time agent coaching, auto-summary, or something else? And what business outcome are you trying to drive with AI?",
+    tip:"AI should be tied to a metric: AHT reduction, FCR improvement, CSAT lift, or agent ramp time. Ask them to name the metric. CXone Enlighten maps directly to each of these outcomes.",
+    probe:"If AI could eliminate one agent frustration today, what would that be?",
+    type:'next', next:'req-impact',
+    tags:['🧠 Enlighten AI / Agent Assist'], impacts:['cost','revenue']
+  },
+
+  'req-channels': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Which channels specifically do your customers want? And when you add them — do you want unified agent handling across voice and digital or separate teams?",
+    tip:"Channel sprawl is a real risk: separate tools for each channel = fragmented CX, siloed data, no unified reporting. CXone Digital unifies all channels with a single agent interface and queue.",
+    probe:"Have you tried to add a channel before and ended up with a separate bolt-on tool? What happened?",
+    type:'next', next:'req-impact',
+    tags:['💬 CXone Digital / Omnichannel'], impacts:['revenue']
+  },
+
+  'req-outbound-need': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What's the outbound use case — proactive service, collections, sales, or appointment management? And are you concerned about TCPA or regulatory compliance?",
+    tip:"Outbound without compliance protection is a liability. NICE CXone Outbound has built-in TCPA compliance, cell phone scrubbing, and Do-Not-Call list management. Frame this as risk mitigation, not just speed.",
+    probe:"Have you had any compliance issues or received regulatory warnings around outbound dialing?",
+    type:'next', next:'req-impact',
+    tags:['📤 CXone Outbound / Compliance'], impacts:['revenue','risk']
+  },
+
+  'req-wfm': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"How much does a 10% forecast error cost you in a given week — in overtime, idle agent time, or missed service levels?",
+    tip:"CXone WFM customers typically reduce forecasting error by 30-50%. Quantify: avg weekly calls × AHT × hourly agent cost × forecast error % = dollar value of better WFM.",
+    probe:"Do your supervisors trust the schedule they're given, or do they build their own adjustments on top of it?",
+    type:'next', next:'req-impact',
+    tags:['📅 CXone WFM / Forecasting'], impacts:['cost']
+  },
+
+  'req-integration': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Which CRM or business systems do your agents use today? And what happens when they don't have customer context at the start of a call?",
+    tip:"No CTI/screen pop = agents asking customers to repeat themselves = CSAT drop + AHT increase. CXone integrates natively with Salesforce, ServiceNow, Microsoft Dynamics, and Zendesk.",
+    probe:"What is the average time an agent spends at the start of a call searching for customer information?",
+    type:'next', next:'req-impact',
+    tags:['🔗 CRM Integration / CTI'], impacts:['cost','revenue']
+  },
+
+  'req-analytics': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What questions do your supervisors and operations leaders need answered that they can't answer today with your current reporting tools?",
+    tip:"Start with the business question, not the metric. 'Why is our FCR dropping?' 'Which agents need coaching?' 'What's driving our repeat call rate?' — these are what CXone Analytics + Speech Analytics answers.",
+    probe:"Is there a performance problem you've suspected but can't prove because you don't have the data?",
+    type:'next', next:'req-impact',
+    tags:['📊 CXone Analytics / Speech Analytics'], impacts:['cost']
+  },
+
+  'req-impact': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"If you could deliver this capability in the next 90 days — what would it mean for your business? Is there a specific metric or outcome tied to it?",
+    tip:"Force business impact quantification. Vague answers: 'agents would be happier.' Valuable answers: 'we'd avoid hiring 10 agents this quarter' or 'we'd recover 2 points of CSAT.' Push for the number.",
+    probe:"Has your leadership team tied a dollar value or KPI to successfully delivering this?",
+    type:'next', next:'env-size',
+    tags:['📈 Business Impact Quantified'], impacts:['cost','revenue']
+  },
+
+  // ─── PHASE 2: PAIN – COMPETITIVE ───
+  'comp-cx': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"Tell me where you feel your customer experience is falling behind. Is it channels, speed, personalization, or self-service?",
+    tip:"Competitive CX gaps have a retention cost. Even 1% increase in customer churn on a 500k customer base with $100 ARPU = $500k/year. Help them see the revenue cost of standing still.",
+    probe:"Has a customer ever told you they were going to a competitor because of the service experience?",
+    type:'next', next:'comp-cost',
+    tags:['⭐ CX Competitive Gap'], impacts:['revenue']
+  },
+
+  'comp-cost': {
+    phase:'Pain Discovery', phaseNum:2,
+    question:"What do you believe the competitive gap is costing you — in lost customers, lower NPS, or agent attrition to competitors with better tools?",
+    tip:"Two costs here: (1) customers lost to better CX competitors, (2) agents quitting for contact centers with better technology. Agent attrition costs $8-15k per agent to replace. Both are real numbers.",
+    probe:"What's your current agent attrition rate, and how much does it cost you to replace an agent?",
+    type:'next', next:'env-size',
+    tags:['💸 Competitive Loss Cost'], impacts:['revenue','risk']
+  },
+
+  // ─── PHASE 3: CURRENT ENVIRONMENT ───
+  'env-size': {
+    phase:'Current Environment', phaseNum:3,
+    question:"Let's make sure I understand your environment. How many agents do you have in total, and are they spread across multiple sites or locations?",
+    tip:"Agent count drives licensing, infrastructure, and WFM complexity. Multi-site = routing complexity, time zone scheduling, supervisor span challenges — all CXone strengths.",
+    probe:"Are any of your agents outsourced to a BPO, and are those agents on the same platform?",
+    type:'next', next:'env-channels',
+    tags:['👥 Agent Count / Multi-Site'], impacts:[]
+  },
+
+  'env-channels': {
+    phase:'Current Environment', phaseNum:3,
+    question:"What channels are you handling today — voice, chat, email, SMS, social? And are they handled by the same agents or separate teams?",
+    tip:"Siloed channels = fragmented data, inconsistent CX, and operational complexity. Unified omnichannel routing is a core CXone value. Note which channels are missing vs. present but siloed.",
+    probe:"Do your agents have a single desktop view across all channels, or are they toggling between multiple tools?",
+    type:'next', next:'env-platform',
+    tags:['📱 Current Channel Mix'], impacts:[]
+  },
+
+  'env-platform': {
+    phase:'Current Environment', phaseNum:3,
+    question:"What platform are you on today — and when was it last upgraded? Are there any integrations that concern you from a migration perspective?",
+    tip:"Platform intel drives your technical architecture conversation. Note key integrations (CRM, UC, workforce tools) that need to be preserved. These become your migration complexity discussion with IT.",
+    probe:"What's the one integration you absolutely cannot break during a migration?",
+    type:'next', next:'feat-routing',
+    tags:['🖥️ Current Platform'], impacts:[]
+  },
+
+  // ─── PHASE 4: FEATURE DISCOVERY ───
+  'feat-routing': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'ACD & Intelligent Routing',
+    question:"Tell me about your routing today. When a customer calls, how does the system decide which agent gets that call?",
+    tip:"Listen for: round-robin (no skills), basic skills-based (limited), or no routing at all. The more manual or rigid, the stronger the CXone routing value proposition — skills, attributes, AI-powered smart routing.",
+    probe:"Do you have situations where the wrong agent gets a call and has to transfer or escalate?",
+    type:'next', next:'feat-routing-2',
+    tags:['🔀 Routing Complexity'], impacts:['cost','revenue'], skipTo:'feat-ivr'
+  },
+
+  'feat-routing-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'ACD & Intelligent Routing',
+    question:"Do you have complex routing needs — VIP customers, language routing, callback queues, or skills that span multiple departments?",
+    tip:"Complex routing without a modern ACD = manual workarounds, poor agent utilization, and inconsistent CX. CXone ACD with attribute-based routing, priority queuing, and AI-powered routing can optimize all of this.",
+    probe:"What percentage of calls get transferred at least once today — and what does that cost you?",
+    type:'next', next:'feat-ivr',
+    tags:['🔀 Advanced Routing Needed'], impacts:['cost'], skipTo:'feat-ivr'
+  },
+
+  'feat-ivr': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'IVR & Virtual Agent',
+    question:"Describe your current IVR. What can customers do self-service today, and what's your IVR containment rate?",
+    tip:"Average IVR containment is 20-30% for legacy systems. CXone with conversational AI can reach 50-70%. Every 1% of containment lift = deflection of calls to agents. Quantify: deflected calls × AHT × cost/hr.",
+    probe:"What is the most common reason customers call that you wish they didn't have to — they could solve it themselves?",
+    type:'next', next:'feat-ivr-2',
+    tags:['📞 IVR / Self-Service'], impacts:['cost'], skipTo:'feat-digital'
+  },
+
+  'feat-ivr-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'IVR & Virtual Agent / CXone Bot Builder',
+    question:"Are you exploring or using conversational AI / virtual agents today? If not — what's holding you back from deploying a bot?",
+    tip:"Common objections: 'customers don't like bots' (true of bad bots — CXone Enlighten-powered virtual agents score CSAT above 4.0), 'too complex to build' (CXone Bot Builder has low-code tools).",
+    probe:"If a bot could handle your top 3 call reasons without agent involvement, what would that be worth?",
+    type:'next', next:'feat-digital',
+    tags:['🤖 Virtual Agent / Bot Builder'], impacts:['cost'], skipTo:'feat-digital'
+  },
+
+  'feat-digital': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Digital — Omnichannel',
+    question:"Beyond voice — are your customers contacting you via chat, email, SMS, WhatsApp, or social? How are those being handled today?",
+    tip:"Listen for: separate tools per channel (fragmented), email handled by Outlook (no queue management), social DMs going unanswered. CXone Digital unifies all in one agent interface with one routing engine.",
+    probe:"If you have chat today — is it handled by a separate team on a separate tool, or integrated with your voice platform?",
+    type:'next', next:'feat-digital-2',
+    tags:['💬 Digital / Omnichannel'], impacts:['revenue'], skipTo:'feat-ai'
+  },
+
+  'feat-digital-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Digital — Omnichannel',
+    question:"Do your digital and voice agents share a single queue and single supervisor view — or are they siloed? What falls through the cracks?",
+    tip:"Digital silos create service gaps: a customer who called yesterday and chats today isn't recognized. Unified CXone Digital gives agents full conversation history across all channels in one view.",
+    probe:"Can a supervisor today see a combined view of voice and digital interactions in real time?",
+    type:'next', next:'feat-ai',
+    tags:['💬 Unified Omnichannel Routing'], impacts:['revenue'], skipTo:'feat-ai'
+  },
+
+  'feat-ai': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Enlighten AI',
+    question:"Are you using any AI in your contact center today? What's working, and where is AI on your roadmap?",
+    tip:"Enlighten AI is CXone's differentiator. Trained on 14+ billion CX interactions. Cover: sentiment scoring, behavioral guidance (real-time), auto-summary, smart routing, AI-powered QM scoring. Each has a quantifiable ROI.",
+    probe:"What does your team spend the most time on manually that you believe AI should be doing?",
+    type:'next', next:'feat-ai-2',
+    tags:['🧠 AI / Enlighten'], impacts:['cost','revenue'], skipTo:'feat-wfm'
+  },
+
+  'feat-ai-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Enlighten — Agent Assist & Auto-Summary',
+    question:"How long do your agents spend on after-call work — notes, CRM updates, wrap codes? What would it mean if that happened automatically?",
+    tip:"Enlighten Auto-Summary generates call summaries and next-step recommendations instantly post-call. Typical ACW reduction: 60-90 seconds per call. At volume, that's hundreds of agent-hours per month.",
+    probe:"What does your average ACW/wrap time look like, and how much variation do you see across agents?",
+    type:'next', next:'feat-wfm',
+    tags:['⏱️ ACW Reduction / Auto-Summary'], impacts:['cost'], skipTo:'feat-wfm'
+  },
+
+  'feat-wfm': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone WFM — Workforce Management',
+    question:"How do you manage scheduling today? What's your forecasting accuracy, and how do you handle real-time deviations?",
+    tip:"WFM pain = schedule adherence gaps + over/understaffing costs. CXone WFM automates forecasting, generates optimized schedules, and gives supervisors real-time adherence alerts with one-click interventions.",
+    probe:"Do you know right now — in real time — whether your staffing is on track for your service level goal today?",
+    type:'next', next:'feat-wfm-2',
+    tags:['📅 WFM / Scheduling'], impacts:['cost'], skipTo:'feat-qm'
+  },
+
+  'feat-wfm-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone WFM — Capacity Planning',
+    question:"How far out are you planning headcount? Do you have a 12-month capacity plan, and how confident are you in it?",
+    tip:"Long-range workforce planning without data-driven forecasting leads to either over-hiring (cost) or under-staffing at growth peaks. CXone WFM's capacity planning module gives 12-month rolling projections.",
+    probe:"Has headcount planning ever caused a surprise — either too many or too few agents — that cost you significantly?",
+    type:'next', next:'feat-qm',
+    tags:['📅 Capacity Planning'], impacts:['cost'], skipTo:'feat-qm'
+  },
+
+  'feat-qm': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Quality Management',
+    question:"How do you evaluate call quality today? What percentage of calls are you reviewing, and how consistent is your scoring?",
+    tip:"Manual QM: 1-2% of calls reviewed, 5-10 hours/evaluator/week, calibration inconsistency. CXone QM + AI-powered auto-scoring can evaluate 100% of interactions automatically. Ask about their compliance recording needs too.",
+    probe:"How much time do your supervisors spend on QM versus coaching versus everything else?",
+    type:'next', next:'feat-qm-2',
+    tags:['🎯 Quality Management'], impacts:['cost'], skipTo:'feat-analytics'
+  },
+
+  'feat-qm-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone QM — Coaching & Enlighten Scoring',
+    question:"When you identify a coaching opportunity from a call review — how quickly does the agent get that feedback, and how do you track improvement?",
+    tip:"Coaching latency kills QM ROI. If an agent makes an error on Monday and doesn't get coached until Thursday, the behavior is reinforced 200+ more times. CXone's integrated coaching workflow closes the loop same-day.",
+    probe:"What's the average time between identifying a coaching need and delivering that coaching to the agent?",
+    type:'next', next:'feat-analytics',
+    tags:['🎓 Coaching Effectiveness'], impacts:['cost','revenue'], skipTo:'feat-analytics'
+  },
+
+  'feat-analytics': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Analytics & Reporting',
+    question:"How does leadership understand contact center performance today? Walk me through how a supervisor starts their day and what data they're looking at.",
+    tip:"Supervisors on legacy platforms start the day looking at yesterday's data from an overnight report. CXone gives real-time wallboards, 400+ pre-built reports, and threshold-based alerts. Ask what question they can't answer today.",
+    probe:"What's a performance question your operations team is asking right now that you can't answer?",
+    type:'next', next:'feat-analytics-2',
+    tags:['📊 Analytics / Dashboards'], impacts:['cost'], skipTo:'feat-outbound'
+  },
+
+  'feat-analytics-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Speech & Interaction Analytics',
+    question:"Do you have any visibility into what's actually being said on calls — topics, sentiment, compliance phrases, or root causes of contact?",
+    tip:"Speech analytics is often the 'unknown unknown' — organizations don't know what they're missing until they have it. CXone Interaction Analytics identifies top call drivers, compliance risks, and coaching opportunities automatically.",
+    probe:"If you could search every call from last month for a specific phrase or topic — what would you search for first?",
+    type:'next', next:'feat-outbound',
+    tags:['🎙️ Speech / Interaction Analytics'], impacts:['cost','revenue'], skipTo:'feat-outbound'
+  },
+
+  'feat-outbound': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Outbound',
+    question:"Are you running any outbound campaigns today — proactive service, collections, appointment reminders, or sales? If not, is there a use case that's been on the wish list?",
+    tip:"Many inbound contact centers have untapped outbound value. Proactive service calls reduce inbound volume (customers don't need to call if you call them first). CXone unifies inbound and outbound on one platform.",
+    probe:"Do you have customers who fall off or churn because they never got a proactive outreach at the right moment?",
+    type:'next', next:'feat-outbound-2',
+    tags:['📤 Outbound / Proactive CX'], impacts:['revenue'], skipTo:'feat-integration'
+  },
+
+  'feat-outbound-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Outbound — TCPA & Compliance',
+    question:"If you're doing outbound dialing — how are you managing TCPA compliance, cell phone regulations, and Do-Not-Call lists today?",
+    tip:"TCPA violations cost $500-$1,500 per unsolicited call. CXone Outbound has built-in compliance: cell phone scrubbing, DNC list management, 3rd-party litigator scrubbing, and human-detectable AMD. This is a risk conversation.",
+    probe:"Has your legal or compliance team ever flagged outbound dialing as a liability risk?",
+    type:'next', next:'feat-integration',
+    tags:['⚖️ Outbound Compliance / TCPA'], impacts:['risk'], skipTo:'feat-integration'
+  },
+
+  'feat-integration': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Open Platform — CRM & Integrations',
+    question:"What CRM and back-office systems are your agents working with today? Are those systems visible within the agent desktop, or are agents switching between applications?",
+    tip:"Every second an agent spends toggling between applications is AHT cost. CXone integrates natively with Salesforce, ServiceNow, Microsoft Dynamics, and 70+ apps via the DEVone marketplace. Ask about the agent's desktop experience.",
+    probe:"How many different applications does your average agent have open simultaneously during a call?",
+    type:'next', next:'feat-integration-2',
+    tags:['🔗 CRM / System Integration'], impacts:['cost'], skipTo:'feat-uc'
+  },
+
+  'feat-integration-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Open Platform — APIs & DEVone',
+    question:"Are there any custom or homegrown applications that would need to connect to your contact center platform? How important is open API access?",
+    tip:"CXone's open platform and DEVone marketplace (1,200+ pre-built integrations) address both custom integration needs and standard connector requirements. Ask about IT's appetite for API-driven extensibility.",
+    probe:"Does your IT team have custom workflows or data pipelines that touch the contact center today?",
+    type:'next', next:'feat-uc',
+    tags:['🔧 API / Custom Integration'], impacts:['cost'], skipTo:'feat-uc'
+  },
+
+  'feat-uc': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone + Microsoft Teams / UCaaS',
+    question:"Are your agents or supervisors using Microsoft Teams, Zoom, or another UC platform for internal collaboration? Is there a need to connect that with your contact center?",
+    tip:"CXone's MS Teams integration lets contact center agents access experts from across the enterprise without leaving the contact center desktop — solving the 'transfer to expert' problem with a native directory and presence view.",
+    probe:"When an agent needs to loop in a back-office expert or supervisor during a call, how do they do that today?",
+    type:'next', next:'feat-security',
+    tags:['💼 UCaaS / MS Teams Integration'], impacts:['revenue'], skipTo:'feat-security'
+  },
+
+  'feat-security': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Security & Compliance',
+    question:"What compliance and security requirements does your contact center operate under — PCI, HIPAA, SOC 2, GDPR, or state-level recording consent laws?",
+    tip:"Compliance is often a decision blocker if not addressed proactively. CXone is PCI DSS compliant, HIPAA eligible, SOC 2 Type II certified, GDPR ready. Ask about recording consent — this is often a legal requirement they haven't solved.",
+    probe:"Are you responsible for call recording, and do you have a consent management process in place?",
+    type:'next', next:'feat-security-2',
+    tags:['🔒 Compliance Requirements'], impacts:['risk'], skipTo:'impact-cost'
+  },
+
+  'feat-security-2': {
+    phase:'Feature Discovery', phaseNum:4,
+    cxone:'CXone Security — SSO, Encryption & Access',
+    question:"From an IT security perspective — do you have requirements around SSO, role-based access, data residency, or encryption at rest and in transit?",
+    tip:"Enterprise security requirements are often the IT team's gating criteria. CXone supports SAML 2.0 SSO, role-based access, AES-256 encryption, configurable data residency, and SOC 2 audit reports on demand.",
+    probe:"Is IT security a key stakeholder in this evaluation? What are they most concerned about with a cloud contact center?",
+    type:'next', next:'impact-cost',
+    tags:['🔒 IT Security Requirements'], impacts:['risk'], skipTo:'impact-cost'
+  },
+
+  // ─── PHASE 5: BUSINESS IMPACT ───
+  'impact-cost': {
+    phase:'Business Impact', phaseNum:5,
+    question:"Let's pull the business case together. What does your contact center cost to run today — fully loaded including labor, technology, and facilities? And what would a 10-15% cost reduction mean to your budget?",
+    tip:"Most contact centers can't answer this immediately. That's okay — the question plants the seed. CXone buyers typically realize: 20-35% TCO reduction over 3 years vs on-prem. Have your ROI calculator ready.",
+    probe:"Does your CFO or finance team have a cost reduction target for the contact center this year?",
+    type:'next', next:'impact-revenue',
+    tags:['💰 Cost Reduction Business Case'], impacts:['cost']
+  },
+
+  'impact-revenue': {
+    phase:'Business Impact', phaseNum:5,
+    question:"Is your contact center a revenue driver, a retention lever, or purely a cost center in how leadership views it? And is that view changing?",
+    tip:"The reframe: every 1-point CSAT improvement reduces churn by 0.5-1%. For a company with $50M in annual customer revenue, that's $250k-$500k of retained revenue per CSAT point. CXone enables that lift.",
+    probe:"Has leadership ever discussed the contact center's role in customer retention or growth?",
+    type:'next', next:'impact-risk',
+    tags:['💹 Revenue / Retention Impact'], impacts:['revenue']
+  },
+
+  'impact-risk': {
+    phase:'Business Impact', phaseNum:5,
+    question:"What's the risk of staying on your current platform for another 12-24 months? Think security, competitive position, compliance, and talent retention.",
+    tip:"Risk framing creates urgency: (1) security vulnerabilities from unsupported/unpatched systems, (2) competitive agents leaving for employers with better tools, (3) compliance exposure, (4) customers lost to faster competitors.",
+    probe:"If you told your CEO you were staying on your current platform for two more years, what would their reaction be?",
+    type:'next', next:'impact-timeline',
+    tags:['⚠️ Cost of Inaction / Risk'], impacts:['risk']
+  },
+
+  'impact-timeline': {
+    phase:'Business Impact', phaseNum:5,
+    question:"What does your decision timeline look like? Is there a go-live date, a budget cycle, or a contract expiry driving the schedule?",
+    tip:"Timeline drives deal pace. Hard date = urgency. 'We're just exploring' = need to create urgency. Ask what happens if they miss their target date — tie it to a business consequence.",
+    probe:"What happens to the business if you're not live on a new platform by [their date]?",
+    type:'next', next:'impact-stakeholders',
+    tags:['📅 Decision Timeline'], impacts:[]
+  },
+
+  'impact-stakeholders': {
+    phase:'Business Impact', phaseNum:5,
+    question:"Who else needs to be involved in this decision? Is this contact center operations-led, IT-led, or is the CFO/CEO in the room?",
+    tip:"Typical buying committee: Contact Center VP/Director (ops champion), CIO/IT Director (technical), CFO (financial), Procurement (commercial). Missing any of them = deal risk. Offer to run a separate technical deep-dive with IT.",
+    probe:"Who has final say on the decision, and who can kill the deal if they're not bought in?",
+    type:'next', next:'summary',
+    tags:['👥 Buying Committee Identified'], impacts:[]
+  },
+
+  // ─── PHASE 6: SUMMARY ───
+  'summary': {
+    phase:'Summary & Next Steps', phaseNum:6,
+    question:"__SUMMARY__",
+    tip:"",
+    probe:"",
+    type:'summary',
+    answers:[]
+  }
+};
+
+// ── CXone Module Map ──
+const MODULE_MAP = {
+  '🔧 Legacy Platform':          { name:'CXone Cloud Platform', reason:'Modern cloud infrastructure to replace legacy on-prem' },
+  '🔴 Reliability Issues':       { name:'CXone Cloud Uptime (99.99% SLA)', reason:'Geo-redundant cloud with financial SLA backing' },
+  '💬 Missing Digital Channels': { name:'CXone Digital — Omnichannel', reason:'Unified voice + digital in one routing engine' },
+  '🤖 No AI / Automation':       { name:'CXone Enlighten AI', reason:'AI trained on 14B+ interactions for AHT, FCR, CSAT lift' },
+  '📉 Poor Reporting':           { name:'CXone Analytics', reason:'Real-time dashboards, 400+ reports, speech analytics' },
+  '📅 WFM Gap':                  { name:'CXone WFM', reason:'Automated forecasting, scheduling, real-time adherence' },
+  '⏱️ Platform EOL':             { name:'CXone Migration Accelerator', reason:'Structured migration from legacy with zero downtime' },
+  '☁️ Cloud Migration':          { name:'CXone Cloud — Multi-tenant SaaS', reason:'True cloud delivery with continuous innovation' },
+  '🔄 Scalability Needed':       { name:'CXone Elastic Capacity', reason:'Scale seats up/down in minutes, not months' },
+  '🏠 Remote Work / BYOD':       { name:'CXone Anywhere', reason:'Full agent desktop from any browser, any location' },
+  '🛡️ Resilience / DR':          { name:'CXone Business Continuity', reason:'Automatic geo-failover, no DR project required' },
+  '🚀 Innovation Access':        { name:'CXone Continuous Delivery', reason:'Quarterly releases with no upgrade projects' },
+  '🤖 AI Requirement':           { name:'CXone Enlighten AI Suite', reason:'Agent assist, auto-summary, sentiment, smart routing' },
+  '💬 Digital Channel Req.':     { name:'CXone Digital', reason:'Chat, email, SMS, social, WhatsApp — unified' },
+  '📤 Outbound Requirement':     { name:'CXone Outbound + TCPA', reason:'Predictive/progressive dialing with compliance protection' },
+  '📅 WFM Requirement':          { name:'CXone WFM', reason:'Forecasting, scheduling, adherence, capacity planning' },
+  '🔗 Integration Requirement':  { name:'CXone Open Platform + DEVone', reason:'Salesforce, ServiceNow, Dynamics, 1,200+ connectors' },
+  '📊 Analytics Requirement':    { name:'CXone Analytics + Speech Analytics', reason:'Interaction analytics, 100% call scoring, dashboards' },
+  '🎯 Quality Management':       { name:'CXone Quality Management', reason:'Recording, AI scoring, coaching workflow automation' },
+  '🔒 Compliance Requirements':  { name:'CXone Security & Compliance', reason:'PCI, HIPAA, SOC 2, GDPR, recording consent' },
+  '💼 UCaaS / MS Teams Integ.':  { name:'CXone + Microsoft Teams', reason:'Native Teams integration for expert access from contact center' },
+  '📊 Competitive Gap':          { name:'CXone CX Excellence Suite', reason:'Omnichannel, AI, and analytics to close the CX gap' },
+  '🎙️ Speech Analytics':         { name:'CXone Interaction Analytics', reason:'100% interaction analysis for compliance, coaching, insight' },
+  '📤 CXone Outbound':           { name:'CXone Outbound Campaign Mgmt', reason:'Campaign management with built-in TCPA compliance' },
+};
+
+const NEXT_STEPS = [
+  "Send a tailored discovery summary to the economic buyer and operations champion within 24 hours.",
+  "Schedule a technical deep-dive with IT/Security to address platform, integration, and compliance requirements.",
+  "Prepare a CXone demo focused on the top 3 pain points identified in this session.",
+  "Build an ROI model quantifying the cost, revenue, and risk impacts surfaced in this discovery.",
+  "Identify and schedule time with all buying committee members (ops, IT, finance, procurement).",
+  "Request a mutual success plan timeline tied to their go-live date or contract expiry.",
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let state = {
+  current: 'start',
+  history: [],
+  notes: {},
+  tags: [],
+  impacts: [],
+  findings: [],
+  modules: {}
+};
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+const PHASES = [
+  {num:1, label:'Opening'},
+  {num:2, label:'Pain Discovery'},
+  {num:3, label:'Current Environment'},
+  {num:4, label:'Feature Discovery'},
+  {num:5, label:'Business Impact'},
+  {num:6, label:'Summary'},
+];
+
+function renderPhases(activeNum) {
+  document.getElementById('phases').innerHTML = PHASES.map(p => {
+    const cls = p.num < activeNum ? 'done' : p.num === activeNum ? 'active' : '';
+    return `<div class="phase-item ${cls}">
+      <div class="phase-num">${p.num < activeNum ? '✓' : p.num}</div>${p.label}
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const node = TREE[state.current];
+  if (!node) return;
+
+  if (node.type === 'summary') { showSummary(); return; }
+
+  // Phase bar
+  renderPhases(node.phaseNum);
+
+  // Question header
+  document.getElementById('q-phase').textContent = node.phase;
+  document.getElementById('q-text').textContent = node.question;
+
+  // CXone module tag
+  const cxoneEl = document.getElementById('q-cxone');
+  const cxoneText = document.getElementById('q-cxone-text');
+  if (node.cxone) {
+    cxoneEl.style.display = '';
+    cxoneText.textContent = node.cxone;
+  } else {
+    cxoneEl.style.display = 'none';
+  }
+
+  // Tip
+  document.getElementById('tip-text').textContent = node.tip || '';
+  const probeEl = document.getElementById('probe-text');
+  probeEl.textContent = node.probe ? '💬 Probe: ' + node.probe : '';
+  document.getElementById('tip-box').classList.remove('open');
+  document.getElementById('tip-toggle').textContent = '💡 Show SE Coaching Tip';
+
+  // Answers
+  const answersEl = document.getElementById('answers');
+  answersEl.innerHTML = '';
+  if (node.type === 'choice' && node.answers) {
+    node.answers.forEach(ans => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.innerHTML = `<span class="ans-icon">${ans.icon || '→'}</span><div><div class="ans-text">${ans.text}</div>${ans.sub ? `<div class="ans-sub">${ans.sub}</div>` : ''}</div>`;
+      btn.onclick = () => selectAnswer(ans);
+      answersEl.appendChild(btn);
+    });
+    document.getElementById('btn-next').style.display = 'none';
+  } else {
+    document.getElementById('btn-next').style.display = '';
+    document.getElementById('btn-next').textContent = 'Next →';
+  }
+
+  // Skip button
+  const skipBtn = document.getElementById('btn-skip');
+  if (node.skipTo && node.phaseNum === 4) {
+    skipBtn.style.display = '';
+    skipBtn.textContent = 'Skip Topic →';
+  } else {
+    skipBtn.style.display = 'none';
+  }
+
+  // Back button
+  document.getElementById('btn-back').disabled = state.history.length === 0;
+
+  // Restore notes
+  document.getElementById('notes-input').value = state.notes[state.current] || '';
+
+  // Sidebar
+  renderSidebar();
+}
+
+function selectAnswer(ans) {
+  // Save state
+  saveNote();
+  state.history.push(state.current);
+
+  // Collect tags and impacts
+  if (ans.tags) ans.tags.forEach(t => { if (!state.tags.includes(t)) state.tags.push(t); });
+  if (ans.impacts) ans.impacts.forEach(i => { if (!state.impacts.includes(i)) state.impacts.push(i); });
+
+  // Module mapping
+  if (ans.tags) ans.tags.forEach(t => {
+    if (MODULE_MAP[t]) state.modules[t] = MODULE_MAP[t];
+  });
+
+  // Finding
+  if (ans.text) {
+    state.findings.push({ q: TREE[state.current]?.question?.substring(0,60) + '…', a: ans.text });
+  }
+
+  state.current = ans.next;
+  render();
+}
+
+function goNext() {
+  saveNote();
+  const node = TREE[state.current];
+  if (!node || !node.next) return;
+
+  // Collect tags/impacts from current node
+  if (node.tags) node.tags.forEach(t => { if (!state.tags.includes(t)) state.tags.push(t); if (MODULE_MAP[t]) state.modules[t] = MODULE_MAP[t]; });
+  if (node.impacts) node.impacts.forEach(i => { if (!state.impacts.includes(i)) state.impacts.push(i); });
+
+  state.history.push(state.current);
+  state.current = node.next;
+  render();
+}
+
+function skipTopic() {
+  saveNote();
+  const node = TREE[state.current];
+  if (!node || !node.skipTo) return;
+  state.history.push(state.current);
+  state.current = node.skipTo;
+  render();
+}
+
+function goBack() {
+  if (state.history.length === 0) return;
+  saveNote();
+  state.current = state.history.pop();
+  render();
+}
+
+function saveNote() {
+  const val = document.getElementById('notes-input').value;
+  if (val.trim()) state.notes[state.current] = val;
+}
+
+function toggleTip() {
+  const box = document.getElementById('tip-box');
+  const btn = document.getElementById('tip-toggle');
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '💡 Hide SE Coaching Tip' : '💡 Show SE Coaching Tip';
+}
+
+// ── SIDEBAR ──
+function renderSidebar() {
+  // Tags
+  const tagEl = document.getElementById('tag-list');
+  if (state.tags.length) {
+    tagEl.innerHTML = state.tags.map(t => {
+      let cls = 'tag';
+      if (state.impacts.some(i => ['risk'].includes(i)) && t.includes('Risk')) cls += ' risk';
+      return `<span class="${cls}">${t}</span>`;
+    }).join('');
+  }
+
+  // Findings
+  const findEl = document.getElementById('findings-list');
+  findEl.innerHTML = state.findings.slice(-4).map(f =>
+    `<div class="finding"><strong>${f.q}</strong>${f.a}</div>`
+  ).join('');
+
+  // Modules
+  const modEl = document.getElementById('modules-list');
+  const mods = Object.values(state.modules);
+  if (mods.length) {
+    modEl.innerHTML = mods.map(m =>
+      `<div class="module-item"><div class="module-dot"></div><div><div class="module-name">${m.name}</div><div class="module-reason">${m.reason}</div></div></div>`
+    ).join('');
+  }
+}
+
+// ── SUMMARY PAGE ──
+function showSummary() {
+  document.getElementById('main-layout').style.display = 'none';
+  document.getElementById('summary-page').style.display = 'block';
+  renderPhases(6);
+
+  document.getElementById('sum-date').textContent = 'Discovery completed ' + new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  // Impact counts
+  const costCount = state.impacts.filter(i=>i==='cost').length;
+  const revCount  = state.impacts.filter(i=>i==='revenue').length;
+  const riskCount = state.impacts.filter(i=>i==='risk').length;
+  document.getElementById('sum-cost-count').textContent = state.tags.filter(t => ['💰','💸','📉'].some(c=>t.startsWith(c))).length || costCount;
+  document.getElementById('sum-rev-count').textContent  = state.tags.filter(t => ['📈','💹','🚀','📊'].some(c=>t.startsWith(c))).length || revCount;
+  document.getElementById('sum-risk-count').textContent = state.tags.filter(t => ['⚠️','🔴','⏱️','⏳'].some(c=>t.startsWith(c))).length || riskCount;
+
+  // Tags
+  document.getElementById('sum-tags').innerHTML = state.tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  // Modules
+  const mods = Object.values(state.modules);
+  document.getElementById('sum-modules').innerHTML = mods.length ?
+    mods.map(m => `<div class="mod-card"><div class="name">${m.name}</div><div class="reason">${m.reason}</div></div>`).join('') :
+    '<div style="font-size:.8rem;color:#888;font-style:italic;grid-column:span 2">No specific modules flagged — review discovery path for gaps.</div>';
+
+  // Notes
+  const noteEntries = Object.entries(state.notes).filter(([,v])=>v.trim());
+  document.getElementById('sum-notes').innerHTML = noteEntries.length ?
+    noteEntries.map(([k,v]) => {
+      const node = TREE[k];
+      const q = node ? node.question.substring(0,80) + '…' : k;
+      return `<div class="sum-note"><div class="qtext">${q}</div><div class="ntext">${v}</div></div>`;
+    }).join('') :
+    '<div style="font-size:.8rem;color:#888;font-style:italic">No notes captured during this session.</div>';
+
+  // Next steps
+  document.getElementById('sum-nextsteps').innerHTML = NEXT_STEPS.map((s,i) =>
+    `<div class="step"><div class="step-num">${i+1}</div><div>${s}</div></div>`
+  ).join('');
+}
+
+function printSummary() {
+  window.print();
+}
+
+function resetSession() {
+  state = { current:'start', history:[], notes:{}, tags:[], impacts:[], findings:[], modules:{} };
+  document.getElementById('main-layout').style.display = '';
+  document.getElementById('summary-page').style.display = 'none';
+  // Reset sidebar
+  document.getElementById('tag-list').innerHTML = '<span style="font-size:.75rem;color:#bbb;font-style:italic">Listening…</span>';
+  document.getElementById('findings-list').innerHTML = '';
+  document.getElementById('modules-list').innerHTML = '<div style="font-size:.75rem;color:#bbb;font-style:italic;padding:4px 0">Modules appear as you discover pain points…</div>';
+  render();
+}
+
+// PRINT STYLES
+const style = document.createElement('style');
+style.media = 'print';
+style.textContent = `
+  header,.phases,#main-layout{display:none!important}
+  #summary-page{display:block!important;padding:0}
+  .sum-actions{display:none}
+  body{background:#fff}
+`;
+document.head.appendChild(style);
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
